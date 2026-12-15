@@ -11,7 +11,7 @@ type Props = {
   verses: Verse[];
 };
 
-export function ChapterReader({ bookId: _bookId, bookName, chapter, verses }: Props) {
+export function ChapterReader({ bookId, bookName, chapter, verses }: Props) {
   const [selectionText, setSelectionText] = useState("");
   const [anchorVerse, setAnchorVerse] = useState<number | null>(null);
 
@@ -51,6 +51,7 @@ export function ChapterReader({ bookId: _bookId, bookName, chapter, verses }: Pr
             key={v.id}
             id={`v-${v.verse}`}
             data-verse={v.verse}
+            data-book={bookId}
             className={`cursor-text rounded px-1 -mx-1 ${anchorVerse === v.verse ? "bg-[var(--accent-soft)]" : ""}`}
             onClick={() => setAnchorVerse(v.verse)}
           >
@@ -61,8 +62,7 @@ export function ChapterReader({ bookId: _bookId, bookName, chapter, verses }: Pr
       </div>
 
       <p className="text-xs text-[var(--muted)]">
-        Tip: select text with the mouse, then open the link editor. Voice playback and right-click
-        study land in later pushes. ({bookName} {chapter})
+        Select text with the mouse for the link editor. Click a verse to mark it. ({bookName} {chapter})
       </p>
     </div>
   );
