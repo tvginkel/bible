@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { SiteNav } from "@/components/SiteNav";
+import { VoiceFooter } from "@/components/VoiceFooter";
+import { VoiceProvider } from "@/components/VoiceProvider";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -24,8 +26,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         />
       </head>
       <body className="min-h-screen antialiased">
-        <SiteNav />
-        <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
+        <VoiceProvider>
+          <SiteNav />
+          <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
+          <VoiceFooter />
+        </VoiceProvider>
       </body>
     </html>
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ListenButton } from "@/components/ListenButton";
 import { BOOKS } from "@/lib/books/canon";
 import { listBooksWithCounts } from "@/lib/db/verses";
 
@@ -43,6 +44,7 @@ export default async function ReaderIndexPage() {
                       <Link href={`/reader/${book.id}`} className="font-medium no-underline hover:underline">
                         {book.name}
                       </Link>
+                      <ListenButton book={book.id} label="Listen" className="text-xs text-[var(--accent)] underline-offset-2 hover:underline" />
                       <Link
                         href={`/reader/${book.id}/background`}
                         className="text-xs text-[var(--muted)] no-underline hover:underline"

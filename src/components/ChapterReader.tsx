@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { Verse } from "@/lib/db/types";
+import { useVoice } from "./VoiceProvider";
 
 type Props = {
   bookId: string;
@@ -12,8 +13,18 @@ type Props = {
 };
 
 export function ChapterReader({ bookId, bookName, chapter, verses }: Props) {
+  const { startFrom, current, status } = useVoice();
   const [selectionText, setSelectionText] = useState("");
   const [anchorVerse, setAnchorVerse] = useState<number | null>(null);
+  const dragRef = useRef(false);
+
+  const onMouseDown = useCallback(() => {
+    dragRef.current = false;
+  }, []);
+
+  const onMouseMove = useCallback(() => {
+    dragRef.current = true;
+  }, []);
 
   const onMouseUp = useCallback(() => {
     const sel = window.getSelection();
@@ -21,11 +32,10 @@ export function ChapterReader({ bookId, bookName, chapter, verses }: Props) {
     setSelectionText(text);
   }, []);
 
-  const selectedVerseIds = useMemo(() => {
-    if (anchorVerse == null) return [] as string[];
-    const v = verses.find((x) => x.verse === anchorVerse);
-    return v ? [v.id] : [];
-  }, [anchorVerse, verses]);
+  const selectedVerseIds =
+    anchorVerse == null
+      ? ([] as string[])
+      : verses.filter((x) => x.verse === anchorVerse).map((x) => x.id);
 
   return (
     <div className="space-y-4">
@@ -45,24 +55,48 @@ export function ChapterReader({ bookId, bookName, chapter, verses }: Props) {
         </div>
       )}
 
-      <div className="reader-text space-y-3" onMouseUp={onMouseUp}>
-        {verses.map((v) => (
-          <p
-            key={v.id}
-            id={`v-${v.verse}`}
-            data-verse={v.verse}
-            data-book={bookId}
-            className={`cursor-text rounded px-1 -mx-1 ${anchorVerse === v.verse ? "bg-[var(--accent-soft)]" : ""}`}
-            onClick={() => setAnchorVerse(v.verse)}
-          >
-            <sup className="mr-2 select-none text-xs font-semibold text-[var(--muted)]">{v.verse}</sup>
-            <span>{v.text}</span>
-          </p>
-        ))}
+      <div
+        className="reader-text space-y-3"
+        onMouseDown={onMouseDown}
+        onMouseMove={onMouseMove}
+        onMouseUp={onMouseUp}
+      >
+        {verses.map((v) => {
+          const active =
+            status !== "idle" &&
+            current?.book === bookId &&
+            current.chapter === chapter &&
+            current.verse === v.verse;
+          return (
+            <p
+              key={v.id}
+              id={`v-${v.verse}`}
+              data-verse={v.verse}
+              data-book={bookId}
+              className={`cursor-text rounded px-1 -mx-1 transition-colors ${
+                active
+                  ? "bg-[var(--accent-soft)]"
+                  : anchorVerse === v.verse
+                    ? "bg-[color-mix(in_oklab,var(--accent-soft)_55%,transparent)]"
+                    : ""
+              }`}
+              onClick={() => {
+                setAnchorVerse(v.verse);
+                if (!dragRef.current && !window.getSelection()?.toString().trim()) {
+                  void startFrom({ book: bookId, chapter, verse: v.verse });
+                }
+              }}
+            >
+              <sup className="mr-2 select-none text-xs font-semibold text-[var(--muted)]">{v.verse}</sup>
+              <span>{v.text}</span>
+            </p>
+          );
+        })}
       </div>
 
       <p className="text-xs text-[var(--muted)]">
-        Select text with the mouse for the link editor. Click a verse to mark it. ({bookName} {chapter})
+        Click a verse to listen from there (verse text only). Drag to select for the link editor. (
+        {bookName} {chapter})
       </p>
     </div>
   );

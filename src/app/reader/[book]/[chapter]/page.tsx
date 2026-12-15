@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChapterReader } from "@/components/ChapterReader";
+import { ListenButton } from "@/components/ListenButton";
 import { getBook } from "@/lib/books/canon";
 import { getChapterVerses } from "@/lib/db/verses";
 
@@ -45,9 +46,12 @@ export default async function ChapterPage({
           </Link>
         </p>
         <div className="flex flex-wrap items-end justify-between gap-3">
-          <h1 className="text-3xl font-semibold tracking-tight">
-            {book.name} {chapter}
-          </h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-3xl font-semibold tracking-tight">
+              {book.name} {chapter}
+            </h1>
+            <ListenButton book={book.id} chapter={chapter} label="Listen from here" />
+          </div>
           <div className="flex flex-wrap gap-3 text-sm">
             <Link href={`/reader/${book.id}/background`} className="hover:underline">
               Book background
