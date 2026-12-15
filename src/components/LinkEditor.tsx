@@ -27,10 +27,20 @@ export function LinkEditor({ initialVerseIds, initialSelection }: Props) {
     source: "link-editor",
   });
 
+  const normalizeVerseId = (raw: string) => {
+    const s = raw.trim();
+    if (!s) return s;
+    if (s.startsWith("verse:")) return s;
+    // GEN.1.1 or GEN 1:1 → verse:WEB:GEN.1.1
+    const m = s.match(/^([1-3]?[A-Za-z]+)\.(\d+)\.(\d+)$/) || s.match(/^([1-3]?[A-Za-z]+)\s+(\d+):(\d+)$/);
+    if (m) return `verse:WEB:${m[1].toUpperCase()}.${m[2]}.${m[3]}`;
+    return s;
+  };
+
   const firstVerse = () =>
     verseIds
       .split(",")
-      .map((s) => s.trim())
+      .map((s) => normalizeVerseId(s))
       .filter(Boolean)[0];
 
   async function createEdge(payload: Record<string, unknown>) {
@@ -56,7 +66,7 @@ export function LinkEditor({ initialVerseIds, initialSelection }: Props) {
     }
     await createEdge({
       from_id: from,
-      to_id: targetVerse.trim(),
+      to_id: normalizeVerseId(targetVerse),
       type: "REFERS_TO",
       meta: meta(),
     });

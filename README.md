@@ -26,13 +26,13 @@ Open http://127.0.0.1:3000
 
 ## Import commands
 
-| Script | What | Expected scale |
-|--------|------|----------------|
-| `npm run import:web` | World English Bible (Bible SuperSearch JSON) | 66 books, ~31,098 verses |
-| `npm run import:english` | KJV + ASV | ~31k verses each |
-| `npm run import:originals` | Hebrew WLC (OT) + Greek TR (NT) | OT + NT verse texts |
-| `npm run import:strongs` | Strong’s lexicon + KJV word alignments | lexicon + alignments |
-| `npm run import:arabic` | Smith Van Dyke Arabic | ~31k verses |
+| Script | What | Expected scale (observed) |
+|--------|------|---------------------------|
+| `npm run import:web` | World English Bible (Bible SuperSearch JSON) | 66 books, **31,098** verses (5 empty skipped) |
+| `npm run import:english` | KJV + ASV | KJV **31,102**; ASV **31,101** |
+| `npm run import:originals` | Hebrew WLC (OT) + Greek TR (NT) | WLC **23,213**; TR **7,957** |
+| `npm run import:strongs` | Strong’s lexicon + KJV word alignments | lexicon **14,197**; alignments **~351,098** |
+| `npm run import:arabic` | Smith Van Dyke Arabic (`svd`) | **31,102** verses |
 
 All imports are idempotent upserts. Source caches live in `data/sources/` (gitignored).
 
