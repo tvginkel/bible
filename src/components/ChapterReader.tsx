@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 import type { Verse } from "@/lib/db/types";
+import { StudyPanel } from "./StudyPanel";
 import { useVoice } from "./VoiceProvider";
 
 type Props = {
@@ -12,10 +13,13 @@ type Props = {
   verses: Verse[];
 };
 
+type StudyTarget = { verse: number; word: string };
+
 export function ChapterReader({ bookId, bookName, chapter, verses }: Props) {
   const { startFrom, current, status } = useVoice();
   const [selectionText, setSelectionText] = useState("");
   const [anchorVerse, setAnchorVerse] = useState<number | null>(null);
+  const [study, setStudy] = useState<StudyTarget | null>(null);
   const dragRef = useRef(false);
 
   const onMouseDown = useCallback(() => {
@@ -52,6 +56,18 @@ export function ChapterReader({ bookId, bookName, chapter, verses }: Props) {
           >
             Open link editor
           </Link>
+          {selectionText || anchorVerse ? (
+            <button
+              type="button"
+              className="rounded border border-[var(--border)] px-2 py-1"
+              onClick={() => {
+                const word = (selectionText.split(/\s+/)[0] || "").replace(/[^A-Za-z']/g, "");
+                setStudy({ verse: anchorVerse || verses[0]?.verse || 1, word });
+              }}
+            >
+              Study selection
+            </button>
+          ) : null}
         </div>
       )}
 
@@ -86,6 +102,20 @@ export function ChapterReader({ bookId, bookName, chapter, verses }: Props) {
                   void startFrom({ book: bookId, chapter, verse: v.verse });
                 }
               }}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                setAnchorVerse(v.verse);
+                const sel = window.getSelection()?.toString().trim() || "";
+                let word = sel.split(/\s+/)[0] || "";
+                if (!word) {
+                  // Pick word under cursor from verse text
+                  const target = e.target as HTMLElement;
+                  const full = target.textContent || v.text;
+                  word = full.split(/\s+/).find((w) => /[A-Za-z]/.test(w)) || "";
+                }
+                word = word.replace(/[^A-Za-z']/g, "");
+                setStudy({ verse: v.verse, word });
+              }}
             >
               <sup className="mr-2 select-none text-xs font-semibold text-[var(--muted)]">{v.verse}</sup>
               <span>{v.text}</span>
@@ -95,9 +125,19 @@ export function ChapterReader({ bookId, bookName, chapter, verses }: Props) {
       </div>
 
       <p className="text-xs text-[var(--muted)]">
-        Click a verse to listen from there (verse text only). Drag to select for the link editor. (
-        {bookName} {chapter})
+        Click a verse to listen. Drag to select for links. Right-click a word or selection for the
+        study panel. ({bookName} {chapter})
       </p>
+
+      {study ? (
+        <StudyPanel
+          book={bookId}
+          chapter={chapter}
+          verse={study.verse}
+          word={study.word}
+          onClose={() => setStudy(null)}
+        />
+      ) : null}
     </div>
   );
 }

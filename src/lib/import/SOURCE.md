@@ -20,13 +20,18 @@ License note from WEB download: “This Bible is in the Public Domain.”
 
 ## Originals
 
-| Code | Language | Corpus |
-|------|----------|--------|
-| WLC | Hebrew | Westminster Leningrad Codex (OT) |
-| TR | Greek | Textus Receptus (NT) |
+| Code | Language | Corpus | Bible SuperSearch module |
+|------|----------|--------|--------------------------|
+| WLC | Hebrew | Westminster Leningrad Codex (OT) | `wlc` |
+| TR | Greek | Textus Receptus (NT) | `tr` |
 
-Prefer downloadable public-domain JSON/OSIS/USFX from Bible SuperSearch or Open Scriptures style dumps cached under `data/sources/` (gitignored).
+Caches under `data/sources/` (gitignored).
 
 ## Strong's
 
-Open Scriptures Hebrew/Greek Strong's dictionaries + KJV with Strong's (KJVS) word alignment for English→lemma lookup.
+| Asset | Source |
+|-------|--------|
+| Hebrew / Greek lexicon | Open Scriptures `strongs-*-dictionary.js` (CC-BY-SA packaging of public-domain Strong’s) |
+| Word alignment | Bible SuperSearch `kjv_strongs` (Authorized KJV with Strong’s tags in verse text) |
+
+Import: `npm run import:strongs` — lexicon upsert + `word_alignments` from `{H####}` / `{G####}` tags (morphology `{(H8804)}` skipped).
