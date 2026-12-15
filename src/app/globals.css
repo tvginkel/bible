@@ -1,0 +1,88 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f7f4ef;
+  --bg-elevated: #fffdf9;
+  --fg: #1c1917;
+  --muted: #57534e;
+  --accent: #1e3a5f;
+  --accent-soft: #d6e2f0;
+  --border: #e7e0d5;
+  --reader-size: 1.125rem;
+  --reader-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12141a;
+    --bg-elevated: #1a1d26;
+    --fg: #f5f2eb;
+    --muted: #a8a29e;
+    --accent: #8bb4e0;
+    --accent-soft: #243247;
+    --border: #2a2f3a;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #12141a;
+  --bg-elevated: #1a1d26;
+  --fg: #f5f2eb;
+  --muted: #a8a29e;
+  --accent: #8bb4e0;
+  --accent-soft: #243247;
+  --border: #2a2f3a;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #f7f4ef;
+  --bg-elevated: #fffdf9;
+  --fg: #1c1917;
+  --muted: #57534e;
+  --accent: #1e3a5f;
+  --accent-soft: #d6e2f0;
+  --border: #e7e0d5;
+  color-scheme: light;
+}
+
+:root[data-font="source-sans"] {
+  --reader-font: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+}
+:root[data-font="literata"] {
+  --reader-font: "Literata", ui-serif, Georgia, serif;
+}
+:root[data-font="merriweather"] {
+  --reader-font: "Merriweather", ui-serif, Georgia, serif;
+}
+:root[data-font="source-serif"] {
+  --reader-font: "Source Serif 4", ui-serif, Georgia, serif;
+}
+:root[data-font="system"] {
+  --reader-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+html,
+body {
+  background: radial-gradient(1200px 600px at 10% -10%, color-mix(in oklab, var(--accent) 12%, transparent), transparent),
+    var(--bg);
+  color: var(--fg);
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--reader-font);
+}
+
+a {
+  color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.reader-text {
+  font-size: var(--reader-size);
+  line-height: 1.75;
+}
